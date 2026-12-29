@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>سجل الديون — الأصدقاء والعائلة</title>
+  <meta name="description" content="تطبيق بسيط ومنظم لتسجيل ومتابعة الديون بينك وبين الأصدقاء والعائلة بالدينار العراقي والدولار، يعمل بدون إنترنت." />
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#f4f7f7" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="سجل الديون" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #f3f6f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafa;
+      --border: #dde6e5;
+      --border-strong: #c6d4d2;
+      --text: #102022;
+      --text-muted: #52676a;
+      --text-soft: #7b9093;
+
+      --primary: #0f766e;
+      --primary-hover: #0d665f;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(15, 118, 110, 0.10);
+      --primary-border: rgba(15, 118, 110, 0.28);
+
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.10);
+      --green-border: rgba(21, 128, 61, 0.22);
+
+      --red: #be123c;
+      --red-soft: rgba(190, 18, 60, 0.10);
+      --red-border: rgba(190, 18, 60, 0.22);
+
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.11);
+
+      --neutral-soft: rgba(82, 103, 106, 0.11);
+
+      --shadow-sm: 0 1px 2px rgba(16, 32, 34, 0.05);
+      --shadow-md: 0 8px 24px rgba(16, 32, 34, 0.12);
+      --backdrop: rgba(8, 18, 20, 0.48);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1214;
+      --surface: #121c1f;
+      --surface-2: #172427;
+      --border: #223236;
+      --border-strong: #2f4348;
+      --text: #ecf3f4;
+      --text-muted: #98afb2;
+      --text-soft: #6c8488;
+
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-fg: #042421;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --primary-border: rgba(20, 184, 166, 0.32);
+
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --green-border: rgba(52, 211, 153, 0.25);
+
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.13);
+      --red-border: rgba(251, 113, 133, 0.26);
+
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+
+      --neutral-soft: rgba(152, 175, 178, 0.13);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --backdrop: rgba(0, 0, 0, 0.68);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Tahoma", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 14px calc(92px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: calc(20px + var(--safe-top)) 22px calc(48px + var(--safe-bottom));
+        gap: 18px;
+      }
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary-border);
+      color: var(--text);
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    .btn-primary-hdr {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: background-color 0.15s, transform 0.12s;
+    }
+
+    .btn-primary-hdr:hover { background: var(--primary-hover); }
+    .btn-primary-hdr:active { transform: scale(0.97); }
+
+    @media (min-width: 640px) {
+      .btn-primary-hdr { display: inline-flex; }
+    }
+
+    /* Floating Action Button (Mobile) */
+    .fab {
+      position: fixed;
+      left: 16px;
+      bottom: calc(18px + var(--safe-bottom));
+      z-index: 30;
+      height: 52px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.35);
+      transition: transform 0.14s ease, background-color 0.15s;
+    }
+
+    .fab:active { transform: scale(0.95); }
+
+    @media (min-width: 640px) {
+      .fab { display: none; }
+    }
+
+    /* Banner */
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .sum-card {
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sum-card.lent {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .sum-card.borrowed {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .sum-card.net {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    @media (min-width: 580px) {
+      .sum-card.net {
+        grid-column: span 1;
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    .sum-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sum-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sum-dot-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sum-values {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sum-card.net .sum-values {
+      text-align: left;
+    }
+
+    @media (min-width: 580px) {
+      .sum-card.net .sum-values { text-align: right; }
+    }
+
+    .sum-val-main {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .sum-val-sub {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      opacity: 0.92;
+    }
+
+    .color-green { color: var(--green); }
+    .color-red { color: var(--red); }
+    .color-amber { color: var(--amber); }
+    .color-primary { color: var(--primary); }
+    .color-muted { color: var(--text-muted); }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn {
+      padding: 7px 15px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .seg-btn-sm {
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+
+    .search-filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-box svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+
+    .search-input::placeholder { color: var(--text-soft); }
+    .search-input:focus { border-color: var(--primary); }
+
+    .chips-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .chip:hover { border-color: var(--primary-border); }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* Main List */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 150px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Person Card */
+    .person-card {
+      width: 100%;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      animation: fadeUp 0.18s ease-out both;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .person-card:hover { border-color: var(--primary-border); }
+    .person-card:active { transform: scale(0.99); }
+
+    .person-right {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .person-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .person-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .person-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    @media (min-width: 440px) {
+      .person-name { max-width: 260px; }
+    }
+
+    .person-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .person-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bal-stack {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bal-item {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-green { color: var(--green); background: var(--green-soft); }
+    .badge-red { color: var(--red); background: var(--red-soft); }
+    .badge-amber { color: var(--amber); background: var(--amber-soft); }
+    .badge-neutral { color: var(--text-muted); background: var(--neutral-soft); }
+    .badge-primary { color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-border); }
+
+    /* Debt Card */
+    .debt-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeUp 0.18s ease-out both;
+    }
+
+    .debt-card.settled { opacity: 0.78; }
+
+    .debt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .debt-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .debt-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .debt-person-link {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .debt-person-link:hover { color: var(--primary); text-decoration: underline; }
+
+    .debt-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .debt-dates {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      column-gap: 12px;
+      row-gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .debt-amount-col {
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .debt-amount {
+      font-size: 15.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .debt-original {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .prog-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .prog-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .prog-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .debt-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .debt-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payments-list {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .payment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: opacity 0.15s, border-color 0.15s, background-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-lg { height: 44px; font-size: 14px; border-radius: 12px; }
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary-border); }
+
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .btn-danger-soft:hover { opacity: 0.88; }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      padding: 0 9px;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+    .btn-ghost.danger:hover { color: var(--red); background: var(--red-soft); }
+
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Empty State */
+    .empty-state {
+      padding: 36px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed var(--border-strong);
+      background: var(--surface);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title { margin: 0; font-size: 15.5px; font-weight: 800; }
+    .empty-desc { margin: 0; font-size: 13px; color: var(--text-muted); max-width: 290px; }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 18px;
+      }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.2s ease-out both;
+    }
+
+    .modal-panel.narrow { max-width: 390px; }
+    .modal-panel.wide { max-width: 540px; }
+
+    @media (min-width: 560px) {
+      .modal-panel { border-radius: 20px; }
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .modal-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      padding-bottom: calc(18px + var(--safe-bottom));
+    }
+
+    .modal-footer {
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input::placeholder { color: var(--text-soft); }
+    .input:focus { border-color: var(--primary); background: var(--surface); }
+
+    .input-amount {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+    .type-btn {
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .type-btn.lent-active {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .type-btn.borrowed-active {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .rel-btn {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .rel-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .amount-row { display: flex; gap: 8px; align-items: stretch; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .quick-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.12s;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .form-error {
+      margin: 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .info-box {
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .menu-item {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .menu-item:hover { border-color: var(--primary-border); }
+
+    .menu-item-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-divider {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-strip {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* PIN Lock Screen */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .pin-box {
+      width: 100%;
+      max-width: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin: 4px 0;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      transition: background-color 0.12s, border-color 0.12s, transform 0.12s;
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .pin-dot.error {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      direction: ltr;
+    }
+
+    .pin-key {
+      height: 60px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.1s, transform 0.1s;
+    }
+
+    .pin-key:active {
+      background: var(--primary-soft);
+      transform: scale(0.95);
+    }
+
+    .pin-key.muted {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+    }
+
+    @media (min-width: 640px) {
+      .toast-wrap { bottom: 24px; }
+    }
+
+    .toast-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      animation: fadeUp 0.18s ease-out both;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      padding-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN Lock Overlay -->
+  <div id="pinOverlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-label="قفل التطبيق">
+    <div class="pin-box">
+      <div class="brand-icon" style="width: 56px; height: 56px; border-radius: 17px;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div>
+        <h2 id="pinHeading" style="margin: 0; font-size: 19px; font-weight: 800;">أدخل رمز القفل</h2>
+        <p id="pinSubtitle" style="margin: 4px 0 0; font-size: 13px; color: var(--text-muted);">سجل الديون محمي برمز سري</p>
+      </div>
+      <div id="pinDots" class="pin-dots" dir="ltr">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div id="pinPad" class="pin-pad">
+        <button type="button" class="pin-key" data-pin="1">1</button>
+        <button type="button" class="pin-key" data-pin="2">2</button>
+        <button type="button" class="pin-key" data-pin="3">3</button>
+        <button type="button" class="pin-key" data-pin="4">4</button>
+        <button type="button" class="pin-key" data-pin="5">5</button>
+        <button type="button" class="pin-key" data-pin="6">6</button>
+        <button type="button" class="pin-key" data-pin="7">7</button>
+        <button type="button" class="pin-key" data-pin="8">8</button>
+        <button type="button" class="pin-key" data-pin="9">9</button>
+        <button type="button" id="pinCancelAction" class="pin-key muted"></button>
+        <button type="button" class="pin-key" data-pin="0">0</button>
+        <button type="button" id="pinBackspace" class="pin-key muted" aria-label="مسح رقم">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+            <line x1="18" y1="9" x2="12" y2="15"></line>
+            <line x1="12" y1="9" x2="18" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="9" y1="8" x2="16" y2="8"></line>
+            <line x1="9" y1="12" x2="14" y2="12"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">سجل الديون</h1>
+          <p class="brand-sub">إدارة الحسابات مع الأصدقاء والعائلة</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnThemeToggle" type="button" class="icon-btn" title="تبديل المظهر" aria-label="تبديل المظهر فاتح أو داكن">
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="iconSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button id="btnOpenSettings" type="button" class="icon-btn" title="الإعدادات والبيانات" aria-label="الإعدادات والبيانات">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button id="btnAddDebtHdr" type="button" class="btn-primary-hdr">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>تسجيل دين</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Banner -->
+    <div id="demoBanner" class="banner hidden">
+      <div class="banner-text">
+        <svg width="17" height="17" class="color-amber" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>تظهر حالياً بيانات تجريبية لتجربة التطبيق.</span>
+      </div>
+      <div class="banner-actions">
+        <button id="btnClearDemo" type="button" class="btn btn-sm btn-danger-soft">مسح والبدء بسجلي</button>
+        <button id="btnDismissDemo" type="button" class="btn btn-sm btn-ghost">إخفاء</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <section id="summarySection" aria-label="ملخص الحسابات"></section>
+
+    <!-- Controls -->
+    <section class="controls" aria-label="التصفية والبحث">
+      <div class="tabs-row">
+        <div class="segmented" role="tablist">
+          <button type="button" role="tab" data-tab="people" class="seg-btn active">
+            الأشخاص <span id="peopleCountBadge" class="tabular" style="opacity:0.78; font-size:12px;"></span>
+          </button>
+          <button type="button" role="tab" data-tab="records" class="seg-btn">
+            السجل <span id="recordsCountBadge" class="tabular" style="opacity:0.78; font-size:12px;"></span>
+          </button>
+        </div>
+
+        <div id="currencyFilterWrap" class="segmented hidden" aria-label="تصفية العملة">
+          <button type="button" data-curr="ALL" class="seg-btn seg-btn-sm active">الكل</button>
+          <button type="button" data-curr="IQD" class="seg-btn seg-btn-sm">د.ع</button>
+          <button type="button" data-curr="USD" class="seg-btn seg-btn-sm">$</button>
+        </div>
+      </div>
+
+      <div class="search-filter-row">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" class="search-input" placeholder="ابحث باسم الشخص أو الملاحظة..." />
+        </div>
+
+        <div class="chips-scroll" role="group" aria-label="تصفية حسب النوع أو الصلة">
+          <button type="button" data-filter="all" class="chip active">الكل</button>
+          <button type="button" data-filter="lent" class="chip">لي عندهم</button>
+          <button type="button" data-filter="borrowed" class="chip">عليّ لهم</button>
+          <button type="button" data-filter="overdue" class="chip">متأخرة</button>
+          <button type="button" data-filter="friends" class="chip">أصدقاء</button>
+          <button type="button" data-filter="family" class="chip">عائلة</button>
+          <button type="button" data-filter="settled" class="chip">المسدّدة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content List -->
+    <main id="mainContent" class="list-stack"></main>
+
+    <p class="footer-note">تُحفظ جميع بياناتك محلياً على جهازك فقط — يُنصح بأخذ نسخة احتياطية من الإعدادات بين فترة وأخرى.</p>
+  </div>
+
+  <!-- Mobile FAB -->
+  <button id="btnAddDebtFab" type="button" class="fab" aria-label="تسجيل دين جديد">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    <span>تسجيل دين</span>
+  </button>
+
+  <datalist id="peopleDatalist"></datalist>
+
+  <!-- Modal: Add / Edit Debt -->
+  <div id="debtModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="debtModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="debtModalTitle" class="modal-title">تسجيل دين جديد</h2>
+        <button type="button" class="icon-btn" style="width:34px;height:34px;border-radius:10px;" data-close="debtModal" aria-label="إغلاق">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="debtForm" class="modal-body" novalidate>
+        <input type="hidden" id="editDebtId" value="" />
+
+        <div class="grid-2">
+          <button type="button" id="typeLentBtn" class="type-btn lent-active">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            <span>لي عنده (أقرضته)</span>
+          </button>
+          <button type="button" id="typeBorrowedBtn" class="type-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"></line><polyline points="17 17 7 17 7 7"></polyline></svg>
+            <span>عليّ له (اقترضت منه)</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="personInput" class="label">اسم الشخص</label>
+          <input id="personInput" type="text" list="peopleDatalist" class="input" required autocomplete="off" placeholder="مثال: علي حسن، أخي محمد..." />
+        </div>
+
+        <div class="field">
+          <span class="label">الصلة</span>
+          <div class="grid-3">
+            <button type="button" data-rel="صديق" class="rel-btn active">صديق</button>
+            <button type="button" data-rel="عائلة" class="rel-btn">عائلة</button>
+            <button type="button" data-rel="أخرى" class="rel-btn">أخرى</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="amountInput" class="label">المبلغ</label>
+            <span id="amountPreview" class="tabular" style="font-size:12.5px; font-weight:700; color:var(--primary);"></span>
+          </div>
+          <div class="amount-row">
+            <input id="amountInput" type="text" inputmode="decimal" dir="ltr" class="input input-amount tabular" style="text-align:right; flex:1;" placeholder="25,000" required />
+            <div class="segmented" style="flex-shrink:0;">
+              <button type="button" data-input-curr="IQD" class="seg-btn seg-btn-sm active">د.ع</button>
+              <button type="button" data-input-curr="USD" class="seg-btn seg-btn-sm">$</button>
+            </div>
+          </div>
+          <div id="quickAmounts" class="quick-row"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="dateInput" class="label">تاريخ الدين</label>
+            <input id="dateInput" type="date" class="input tabular" style="font-size:13.5px;" required />
+          </div>
+          <div class="field">
+            <label for="dueInput" class="label">موعد السداد (اختياري)</label>
+            <input id="dueInput" type="date" class="input tabular" style="font-size:13.5px;" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="noteInput" class="label">السبب أو الملاحظة (اختياري)</label>
+          <input id="noteInput" type="text" class="input" placeholder="مثال: حساب المطعم، تذكرة، سلفة مؤقتة..." />
+        </div>
+
+        <p id="debtFormError" class="form-error hidden"></p>
+
+        <div style="display:flex; gap:8px; padding-top:2px;">
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">حفظ السجل</button>
+          <button type="button" class="btn btn-outline btn-lg" data-close="debtModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Repayment -->
+  <div id="payModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="payModalTitle" style="z-index:70;">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <div>
+          <h2 id="payModalTitle" class="modal-title">تسجيل دفعة / تسديد</h2>
+          <p id="payModalSub" class="modal-sub"></p>
+        </div>
+        <button type="button" class="icon-btn" style="width:34px;height:34px;border-radius:10px;" data-close="payModal" aria-label="إغلاق">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="payForm" class="modal-body" novalidate>
+        <input type="hidden" id="payDebtId" value="" />
+        <div class="summary-strip">
+          <span class="label">المبلغ المتبقي</span>
+          <span id="payRemainingText" class="tabular" style="font-size:16px; font-weight:800;"></span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="payAmountInput" class="label">المبلغ المسدّد</label>
+            <span id="payPreview" class="tabular" style="font-size:12px; font-weight:700; color:var(--primary);"></span>
+          </div>
+          <input id="payAmountInput" type="text" inputmode="decimal" dir="ltr" class="input input-amount tabular" style="text-align:right;" required />
+          <div class="grid-2">
+            <button type="button" id="payFullBtn" class="btn btn-outline btn-sm">كامل المبلغ</button>
+            <button type="button" id="payHalfBtn" class="btn btn-outline btn-sm">نصف المبلغ</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="payDateInput" class="label">تاريخ الدفعة</label>
+          <input id="payDateInput" type="date" class="input tabular" style="font-size:13.5px;" required />
+        </div>
+
+        <div class="field">
+          <label for="payNoteInput" class="label">ملاحظة (اختياري)</label>
+          <input id="payNoteInput" type="text" class="input" placeholder="مثال: نقداً، تحويل مصرفي، زين كاش..." />
+        </div>
+
+        <p id="payFormError" class="form-error hidden"></p>
+
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">تأكيد التسديد</button>
+          <button type="button" class="btn btn-outline btn-lg" data-close="payModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Person Detail -->
+  <div id="personModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:55;">
+    <div class="modal-panel wide">
+      <div id="personModalHeader" class="modal-header"></div>
+      <div id="personModalBody" class="modal-body" style="padding-bottom:16px;"></div>
+      <div id="personModalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings / Backup / Install -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">الإعدادات والبيانات</h2>
+        <button type="button" class="icon-btn" style="width:34px;height:34px;border-radius:10px;" data-close="settingsModal" aria-label="إغلاق">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Install App Guide -->
+        <div id="installBox" class="info-box"></div>
+
+        <!-- Privacy Lock -->
+        <div class="section-divider">الخصوصية والأمان</div>
+        <button id="btnTogglePin" type="button" class="menu-item">
+          <span class="menu-item-label">
+            <svg width="18" height="18" class="color-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>قفل التطبيق برمز سري (PIN)</span>
+          </span>
+          <span id="pinStatusBadge" class="badge badge-neutral">غير مفعّل</span>
+        </button>
+        <button id="btnChangePin" type="button" class="menu-item hidden">
+          <span class="menu-item-label">
+            <svg width="18" height="18" class="color-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span>تغيير الرمز السري</span>
+          </span>
+          <span class="color-muted">‹</span>
+        </button>
+
+        <!-- Backup & Export -->
+        <div class="section-divider">النسخ الاحتياطي والتصدير</div>
+        <button id="btnExportJson" type="button" class="menu-item">
+          <span class="menu-item-label">
+            <svg width="18" height="18" class="color-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>حفظ نسخة احتياطية (JSON)</span>
+          </span>
+        </button>
+        <button id="btnExportCsv" type="button" class="menu-item">
+          <span class="menu-item-label">
+            <svg width="18" height="18" class="color-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span>تصدير جدول Excel (CSV)</span>
+          </span>
+        </button>
+        <label class="menu-item" style="cursor:pointer;">
+          <span class="menu-item-label">
+            <svg width="18" height="18" class="color-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>استعادة نسخة احتياطية (JSON)</span>
+          </span>
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <div class="section-divider">منطقة الحذف</div>
+        <button id="btnResetAll" type="button" class="btn btn-danger-soft btn-lg btn-block">مسح جميع السجلات والبدء من جديد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index:85; align-items:center; padding:18px;">
+    <div class="modal-panel narrow" style="border-radius:18px;">
+      <div class="modal-body" style="gap:14px; padding-bottom:16px;">
+        <div>
+          <h3 id="confirmTitle" style="margin:0; font-size:15.5px; font-weight:800;">تأكيد الإجراء</h3>
+          <p id="confirmMessage" style="margin:6px 0 0; font-size:13px; color:var(--text-muted); line-height:1.55;"></p>
+        </div>
+        <div id="confirmButtons" style="display:flex; gap:8px;">
+          <button id="confirmOkBtn" type="button" class="btn btn-danger-soft btn-lg" style="flex:1;">تأكيد</button>
+          <button id="confirmAltBtn" type="button" class="btn btn-outline btn-lg hidden" style="flex:1;"></button>
+          <button id="confirmCancelBtn" type="button" class="btn btn-outline btn-lg" style="flex:1;">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'sijil_duyoon_mobile_v1';
+      const THEME_KEY = 'sijil_duyoon_theme_v1';
+      const DEMO_DISMISSED_KEY = 'sijil_duyoon_demo_dismissed_v1';
+      const PIN_KEY = 'sijil_duyoon_pin_hash_v1';
+      const LAST_CURR_KEY = 'sijil_duyoon_last_curr_v1';
+
+      // ---------- Safe Storage ----------
+      function safeGet(k) {
+        try { return localStorage.getItem(k); } catch (e) { return null; }
+      }
+      function safeSet(k, v) {
+        try { localStorage.setItem(k, v); } catch (e) {}
+      }
+      function safeRemove(k) {
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
+
+      // ---------- Utilities ----------
+      function todayISO() {
+        const d = new Date();
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+      }
+
+      // Converts Arabic-Indic & Persian digits + removes commas/spaces for reliable Arabic keyboard input
+      function parseNumberInput(raw) {
+        if (raw == null) return NaN;
+        const map = {
+          '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9',
+          '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'
+        };
+        const cleaned = String(raw)
+          .trim()
+          .replace(/[٠-٩۰-۹]/g, ch => map[ch] || ch)
+          .replace(/[,٬،\s]/g, '')
+          .replace(/٫/g, '.');
+        if (!cleaned) return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function roundMoney(num) {
+        return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatAmount(amount, currency) {
+        const n = roundMoney(amount);
+        const isInt = Math.abs(n - Math.round(n)) < 0.001;
+        const formatted = n.toLocaleString('en-US', {
+          minimumFractionDigits: isInt ? 0 : 2,
+          maximumFractionDigits: isInt ? 0 : 2
+        });
+        return currency === 'USD' ? '$' + formatted : formatted + ' د.ع';
+      }
+
+      function formatAmountHtml(amount, currency, sign) {
+        const n = roundMoney(Math.abs(amount));
+        const isInt = Math.abs(n - Math.round(n)) < 0.001;
+        const formatted = n.toLocaleString('en-US', {
+          minimumFractionDigits: isInt ? 0 : 2,
+          maximumFractionDigits: isInt ? 0 : 2
+        });
+        const prefix = sign || '';
+        if (currency === 'USD') {
+          return `<bdi dir="ltr" class="tabular">${prefix}$${formatted}</bdi>`;
+        }
+        return `<bdi dir="ltr" class="tabular">${prefix}${formatted}</bdi> د.ع`;
+      }
+
+      function formatDateAr(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+        const m = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        return day + ' ' + (months[m] || parts[1]) + ' ' + parts[0];
+      }
+
+      function getInitials(name) {
+        const clean = normalizeName(name);
+        if (!clean) return '؟';
+        const parts = clean.split(' ');
+        if (parts.length >= 2) return parts[0][0] + ' ' + parts[1][0];
+        return clean.slice(0, 2);
+      }
+
+      function getPaidTotal(debt) {
+        return roundMoney((debt.payments || []).reduce((s, p) => s + Number(p.amount || 0), 0));
+      }
+
+      function getRemaining(debt) {
+        return Math.max(0, roundMoney(Number(debt.amount || 0) - getPaidTotal(debt)));
+      }
+
+      function isSettled(debt) {
+        return getRemaining(debt) <= 0.009;
+      }
+
+      function isOverdue(debt) {
+        return !isSettled(debt) && Boolean(debt.dueDate) && debt.dueDate < todayISO();
+      }
+
+      function defaultDemoData() {
+        return [
+          {
+            id: 'demo_1',
+            person: 'علي حسن',
+            relation: 'صديق',
+            type: 'lent',
+            amount: 50000,
+            currency: 'IQD',
+            date: addDaysISO(-6),
+            dueDate: addDaysISO(4),
+            note: 'سلفة مؤقتة',
+            payments: [
+              { id: 'p_demo_1', amount: 15000, date: addDaysISO(-2), note: 'دفعة أولى' }
+            ]
+          },
+          {
+            id: 'demo_2',
+            person: 'أخي محمد',
+            relation: 'عائلة',
+            type: 'borrowed',
+            amount: 25000,
+            currency: 'IQD',
+            date: addDaysISO(-3),
+            dueDate: '',
+            note: 'مشتريات البيت',
+            payments: []
+          },
+          {
+            id: 'demo_3',
+            person: 'أحمد كريم',
+            relation: 'صديق',
+            type: 'lent',
+            amount: 50,
+            currency: 'USD',
+            date: addDaysISO(-10),
+            dueDate: addDaysISO(-1),
+            note: 'حجز عبر الإنترنت',
+            payments: []
+          },
+          {
+            id: 'demo_4',
+            person: 'أختي سارة',
+            relation: 'عائلة',
+            type: 'lent',
+            amount: 15000,
+            currency: 'IQD',
+            date: addDaysISO(-14),
+            dueDate: '',
+            note: 'هدية مشتركة',
+            payments: [
+              { id: 'p_demo_2', amount: 15000, date: addDaysISO(-5), note: 'تم التسديد نقداً' }
+            ]
+          }
+        ];
+      }
+
+      // ---------- Theme ----------
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+        document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+        const meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', isDark ? '#0b1214' : '#f3f6f6');
+      }
+
+      function initTheme() {
+        const saved = safeGet(THEME_KEY);
+        if (saved === 'dark' || saved === 'light') {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          applyTheme(prefersDark ? 'dark' : 'light');
+        }
+      }
+
+      function toggleTheme() {
+        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = curr === 'dark' ? 'light' : 'dark';
+        safeSet(THEME_KEY, next);
+        applyTheme(next);
+      }
+
+      // ---------- PIN Hashing ----------
+      async function hashPin(pin) {
+        const salted = 'sijil_duyoon_salt_v1::' + pin;
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(salted);
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          return 'sha256:' + Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Fallback hash when crypto.subtle is unavailable (e.g. non-HTTPS local file)
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < salted.length; i++) {
+          const ch = salted.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        return 'fb:' + (h1 >>> 0).toString(16) + ':' + (h2 >>> 0).toString(16);
+      }
+
+      // ---------- State ----------
+      const state = {
+        debts: [],
+        tab: 'people',
+        filter: 'all',
+        currencyFilter: 'ALL',
+        search: '',
+        activePerson: null,
+        modalType: 'lent',
+        modalRel: 'صديق',
+        modalCurr: safeGet(LAST_CURR_KEY) === 'USD' ? 'USD' : 'IQD',
+        deferredInstallPrompt: null,
+        currentPayRemaining: 0
+      };
+
+      function loadState() {
+        const raw = safeGet(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.debts = parsed;
+              return;
+            }
+          } catch (e) {}
+        }
+        state.debts = defaultDemoData();
+      }
+
+      function saveState() {
+        safeSet(STORAGE_KEY, JSON.stringify(state.debts));
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        wrap.innerHTML = `<div class="toast-pill">${escapeHtml(msg)}</div>`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, 2500);
+      }
+
+      // ---------- Confirm Dialog ----------
+      let confirmOnOk = null;
+      let confirmOnAlt = null;
+      function askConfirm({ title, message, okLabel, okClass, altLabel, onOk, onAlt }) {
+        document.getElementById('confirmTitle').textContent = title || 'تأكيد';
+        document.getElementById('confirmMessage').textContent = message || '';
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.textContent = okLabel || 'تأكيد';
+        okBtn.className = 'btn btn-lg ' + (okClass || 'btn-danger-soft');
+        okBtn.style.flex = '1';
+
+        const altBtn = document.getElementById('confirmAltBtn');
+        if (altLabel) {
+          altBtn.textContent = altLabel;
+          altBtn.classList.remove('hidden');
+        } else {
+          altBtn.classList.add('hidden');
+        }
+        confirmOnOk = onOk || null;
+        confirmOnAlt = onAlt || null;
+        openModal('confirmModal');
+      }
+
+      // ---------- Modal Controls ----------
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        if (id === 'personModal') state.activePerson = null;
+      }
+
+      // ---------- Clipboard ----------
+      function copyText(text, successMsg) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg || 'تم النسخ');
+          } catch (e) {
+            showToast('تعذّر النسخ تلقائياً');
+          }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg || 'تم النسخ')).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      // ---------- Aggregations ----------
+      function getCurrenciesPresent() {
+        const s = new Set();
+        state.debts.forEach(d => s.add(d.currency === 'USD' ? 'USD' : 'IQD'));
+        return Array.from(s);
+      }
+
+      function computeTotals() {
+        const totals = {
+          IQD: { lent: 0, borrowed: 0, net: 0, hasOpen: false },
+          USD: { lent: 0, borrowed: 0, net: 0, hasOpen: false }
+        };
+        state.debts.forEach(d => {
+          const c = d.currency === 'USD' ? 'USD' : 'IQD';
+          const rem = getRemaining(d);
+          if (rem > 0) {
+            totals[c].hasOpen = true;
+            if (d.type === 'lent') totals[c].lent = roundMoney(totals[c].lent + rem);
+            else totals[c].borrowed = roundMoney(totals[c].borrowed + rem);
+          }
+        });
+        totals.IQD.net = roundMoney(totals.IQD.lent - totals.IQD.borrowed);
+        totals.USD.net = roundMoney(totals.USD.lent - totals.USD.borrowed);
+        return totals;
+      }
+
+      function computePeople() {
+        const map = new Map();
+        state.debts.forEach(d => {
+          const key = normalizeName(d.person);
+          if (!map.has(key)) {
+            map.set(key, {
+              name: key,
+              relation: d.relation || 'صديق',
+              iqdNet: 0,
+              usdNet: 0,
+              openCount: 0,
+              totalCount: 0,
+              overdueCount: 0,
+              lastDate: d.date || '',
+              debts: []
+            });
+          }
+          const p = map.get(key);
+          p.debts.push(d);
+          p.totalCount++;
+          if (d.relation) p.relation = d.relation;
+          if ((d.date || '') > p.lastDate) p.lastDate = d.date || '';
+          const rem = getRemaining(d);
+          if (rem > 0) {
+            p.openCount++;
+            if (isOverdue(d)) p.overdueCount++;
+            const delta = d.type === 'lent' ? rem : -rem;
+            if (d.currency === 'USD') p.usdNet = roundMoney(p.usdNet + delta);
+            else p.iqdNet = roundMoney(p.iqdNet + delta);
+          }
+        });
+
+        return Array.from(map.values()).sort((a, b) => {
+          const aOpen = a.openCount > 0 ? 1 : 0;
+          const bOpen = b.openCount > 0 ? 1 : 0;
+          if (aOpen !== bOpen) return bOpen - aOpen;
+          if (a.overdueCount !== b.overdueCount) return b.overdueCount - a.overdueCount;
+          return (b.lastDate || '').localeCompare(a.lastDate || '');
+        });
+      }
+
+      function getFilteredDebts() {
+        const q = state.search.trim().toLowerCase();
+        return state.debts
+          .filter(d => {
+            if (state.currencyFilter !== 'ALL' && d.currency !== state.currencyFilter) return false;
+            const settled = isSettled(d);
+            if (state.filter === 'settled' && !settled) return false;
+            if (state.filter === 'lent' && (settled || d.type !== 'lent')) return false;
+            if (state.filter === 'borrowed' && (settled || d.type !== 'borrowed')) return false;
+            if (state.filter === 'overdue' && !isOverdue(d)) return false;
+            if (state.filter === 'friends' && d.relation !== 'صديق') return false;
+            if (state.filter === 'family' && d.relation !== 'عائلة') return false;
+            if (q) {
+              const hay = `${d.person || ''} ${d.note || ''} ${d.relation || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const sa = isSettled(a) ? 1 : 0;
+            const sb = isSettled(b) ? 1 : 0;
+            if (sa !== sb) return sa - sb;
+            return (b.date || '').localeCompare(a.date || '');
+          });
+      }
+
+      function getFilteredPeople() {
+        const q = state.search.trim().toLowerCase();
+        return computePeople().filter(p => {
+          if (state.currencyFilter !== 'ALL' && !p.debts.some(d => d.currency === state.currencyFilter)) return false;
+          const iqd = state.currencyFilter === 'USD' ? 0 : p.iqdNet;
+          const usd = state.currencyFilter === 'IQD' ? 0 : p.usdNet;
+          if (state.filter === 'settled' && p.openCount > 0) return false;
+          if (state.filter === 'lent' && !(iqd > 0 || usd > 0)) return false;
+          if (state.filter === 'borrowed' && !(iqd < 0 || usd < 0)) return false;
+          if (state.filter === 'overdue' && p.overdueCount === 0) return false;
+          if (state.filter === 'friends' && p.relation !== 'صديق') return false;
+          if (state.filter === 'family' && p.relation !== 'عائلة') return false;
+          if (q) {
+            const matchNote = p.debts.some(d => (d.note || '').toLowerCase().includes(q));
+            if (!p.name.toLowerCase().includes(q) && !p.relation.toLowerCase().includes(q) && !matchNote) return false;
+          }
+          return true;
+        });
+      }
+
+      // ---------- Render ----------
+      function renderDemoBanner() {
+        const banner = document.getElementById('demoBanner');
+        const onlyDemo = state.debts.length > 0 && state.debts.every(d => String(d.id).startsWith('demo_'));
+        const dismissed = safeGet(DEMO_DISMISSED_KEY) === '1';
+        banner.classList.toggle('hidden', !(onlyDemo && !dismissed));
+      }
+
+      function renderSummary() {
+        const t = computeTotals();
+        const activeCurrs = [];
+        if (state.currencyFilter === 'USD') activeCurrs.push('USD');
+        else if (state.currencyFilter === 'IQD') activeCurrs.push('IQD');
+        else {
+          activeCurrs.push('IQD');
+          if (t.USD.hasOpen) activeCurrs.push('USD');
+        }
+
+        let lentHtml = '', borrowedHtml = '', netHtml = '';
+        activeCurrs.forEach((c, idx) => {
+          const cls = idx === 0 ? 'sum-val-main' : 'sum-val-sub';
+          lentHtml += `<div class="${cls} color-green">${formatAmountHtml(t[c].lent, c)}</div>`;
+          borrowedHtml += `<div class="${cls} color-red">${formatAmountHtml(t[c].borrowed, c)}</div>`;
+          const net = t[c].net;
+          const colorCls = net > 0 ? 'color-green' : (net < 0 ? 'color-red' : '');
+          const sign = net > 0 ? '+' : (net < 0 ? '−' : '');
+          netHtml += `<div class="${cls} ${colorCls}">${formatAmountHtml(net, c, sign)}</div>`;
+        });
+
+        document.getElementById('summarySection').innerHTML = `
+          <div class="summary-grid">
+            <div class="sum-card lent">
+              <div class="sum-label-row">
+                <span class="sum-label">لي عند الناس</span>
+                <span class="sum-dot-icon badge-green" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </span>
+              </div>
+              <div class="sum-values">${lentHtml}</div>
+            </div>
+
+            <div class="sum-card borrowed">
+              <div class="sum-label-row">
+                <span class="sum-label">عليّ للناس</span>
+                <span class="sum-dot-icon badge-red" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>
+                </span>
+              </div>
+              <div class="sum-values">${borrowedHtml}</div>
+            </div>
+
+            <div class="sum-card net">
+              <span class="sum-label">الصافي الكلي</span>
+              <div class="sum-values">${netHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderControls() {
+        const currs = getCurrenciesPresent();
+        const currWrap = document.getElementById('currencyFilterWrap');
+        if (currs.length > 1) currWrap.classList.remove('hidden');
+        else {
+          currWrap.classList.add('hidden');
+          state.currencyFilter = 'ALL';
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          const active = btn.dataset.tab === state.tab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        document.querySelectorAll('[data-curr]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.curr === state.currencyFilter);
+        });
+
+        document.querySelectorAll('[data-filter]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.filter);
+        });
+
+        const people = computePeople();
+        document.getElementById('peopleCountBadge').textContent = people.length ? `(${people.length})` : '';
+        document.getElementById('recordsCountBadge').textContent = state.debts.length ? `(${state.debts.length})` : '';
+
+        document.getElementById('peopleDatalist').innerHTML = people
+          .map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('');
+      }
+
+      function renderBalanceStack(iqdNet, usdNet) {
+        const parts = [];
+        const add = (val, curr) => {
+          if (Math.abs(val) < 0.01) return;
+          if (val > 0) parts.push(`<div class="bal-item color-green">لك ${formatAmountHtml(val, curr)}</div>`);
+          else parts.push(`<div class="bal-item color-red">عليك ${formatAmountHtml(Math.abs(val), curr)}</div>`);
+        };
+        if (state.currencyFilter !== 'USD') add(iqdNet, 'IQD');
+        if (state.currencyFilter !== 'IQD') add(usdNet, 'USD');
+        if (!parts.length) return `<span class="badge badge-neutral">خالص ✓</span>`;
+        return parts.join('');
+      }
+
+      function renderEmpty(isFiltered) {
+        if (isFiltered) {
+          return `
+            <div class="empty-state">
+              <p class="empty-title">لا توجد نتائج مطابقة</p>
+              <p class="empty-desc">جرّب تغيير عبارة البحث أو التصفية لعرض جميع السجلات.</p>
+              <button id="btnClearFilters" type="button" class="btn btn-outline">عرض الكل</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <p class="empty-title">سجلك فارغ حالياً</p>
+            <p class="empty-desc">ابدأ بتسجيل أول دين بينك وبين صديق أو أحد أفراد العائلة.</p>
+            <button id="btnEmptyAdd" type="button" class="btn btn-primary btn-lg">+ تسجيل أول دين</button>
+          </div>
+        `;
+      }
+
+      function bindEmptyActions() {
+        const clr = document.getElementById('btnClearFilters');
+        if (clr) clr.addEventListener('click', () => {
+          state.filter = 'all';
+          state.currencyFilter = 'ALL';
+          state.search = '';
+          document.getElementById('searchInput').value = '';
+          render();
+        });
+        const add = document.getElementById('btnEmptyAdd');
+        if (add) add.addEventListener('click', () => openAddDebt());
+      }
+
+      function renderPeopleList() {
+        const list = getFilteredPeople();
+        const container = document.getElementById('mainContent');
+        if (!list.length) {
+          container.innerHTML = renderEmpty(state.debts.length > 0);
+          bindEmptyActions();
+          return;
+        }
+
+        container.innerHTML = list.map(p => {
+          const avatarCls = p.overdueCount > 0 ? 'badge-amber'
+            : (p.openCount === 0 ? 'badge-neutral'
+              : (p.iqdNet > 0 || p.usdNet > 0 ? 'badge-green' : 'badge-red'));
+          const relCls = p.relation === 'عائلة' ? 'badge-primary' : 'badge-neutral';
+          const countLabel = p.openCount === 0
+            ? 'جميع الديون مسدّدة'
+            : (p.openCount === 1 ? 'معاملة واحدة مفتوحة'
+              : (p.openCount === 2 ? 'معاملتان مفتوحتان' : `${p.openCount} معاملات مفتوحة`));
+
+          return `
+            <button type="button" class="person-card" data-open-person="${escapeHtml(p.name)}">
+              <div class="person-right">
+                <div class="avatar ${avatarCls}">${escapeHtml(getInitials(p.name))}</div>
+                <div class="person-info">
+                  <div class="person-name-row">
+                    <span class="person-name">${escapeHtml(p.name)}</span>
+                    <span class="badge ${relCls}">${escapeHtml(p.relation)}</span>
+                    ${p.overdueCount > 0 ? `<span class="badge badge-amber">متأخر</span>` : ''}
+                  </div>
+                  <div class="person-meta">
+                    <span>${countLabel}</span>
+                    ${p.lastDate ? `<span>•</span><span>${formatDateAr(p.lastDate)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="person-left">
+                <div class="bal-stack">${renderBalanceStack(p.iqdNet, p.usdNet)}</div>
+                <svg width="16" height="16" class="color-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-open-person]').forEach(el => {
+          el.addEventListener('click', () => openPersonModal(el.dataset.openPerson));
+        });
+      }
+
+      function renderDebtCard(d, showPerson) {
+        const paid = getPaidTotal(d);
+        const rem = getRemaining(d);
+        const settled = isSettled(d);
+        const overdue = isOverdue(d);
+        const isLent = d.type === 'lent';
+        const pct = d.amount > 0 ? Math.min(100, Math.round((paid / d.amount) * 100)) : 0;
+
+        const badge = settled
+          ? `<span class="badge badge-neutral">مسدّد ✓</span>`
+          : (isLent
+            ? `<span class="badge badge-green">لي عنده</span>`
+            : `<span class="badge badge-red">عليّ له</span>`);
+
+        const barColor = isLent ? 'var(--green)' : 'var(--red)';
+        const amountColor = settled ? 'color-muted' : (isLent ? 'color-green' : 'color-red');
+
+        const paymentsHtml = (!showPerson && d.payments && d.payments.length > 0)
+          ? `<div class="payments-list">
+              ${d.payments.map(pm => `
+                <div class="payment-row">
+                  <span>دفعة: <strong class="tabular" style="color:var(--text);">${formatAmount(pm.amount, d.currency)}</strong>${pm.note ? ' — ' + escapeHtml(pm.note) : ''}</span>
+                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <span>${formatDateAr(pm.date)}</span>
+                    <button type="button" data-del-pay="${escapeHtml(d.id)}|${escapeHtml(pm.id)}" class="color-red" style="font-weight:700;padding:2px 5px;" title="حذف هذه الدفعة" aria-label="حذف الدفعة">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <article class="debt-card ${settled ? 'settled' : ''}">
+            <div class="debt-top">
+              <div class="debt-info">
+                <div class="debt-title-row">
+                  ${showPerson ? `<button type="button" class="debt-person-link" data-jump-person="${escapeHtml(d.person)}">${escapeHtml(d.person)}</button>` : ''}
+                  ${badge}
+                  ${overdue ? `<span class="badge badge-amber">متأخر</span>` : ''}
+                  ${showPerson ? `<span style="font-size:12px;color:var(--text-muted);">• ${escapeHtml(d.relation)}</span>` : ''}
+                </div>
+                ${d.note ? `<p class="debt-note">${escapeHtml(d.note)}</p>` : ''}
+                <div class="debt-dates">
+                  <span>${formatDateAr(d.date)}</span>
+                  ${d.dueDate ? `<span>موعد السداد: <strong class="${overdue ? 'color-amber' : ''}" style="${overdue ? '' : 'color:var(--text);'}">${formatDateAr(d.dueDate)}</strong></span>` : ''}
+                </div>
+              </div>
+              <div class="debt-amount-col">
+                <div class="debt-amount ${amountColor}">${formatAmountHtml(settled ? d.amount : rem, d.currency)}</div>
+                ${!settled && paid > 0 ? `<div class="debt-original">من أصل ${formatAmountHtml(d.amount, d.currency)}</div>` : ''}
+              </div>
+            </div>
+
+            ${!settled && paid > 0 ? `
+              <div class="prog-wrap">
+                <div class="prog-track">
+                  <div class="prog-fill" style="width:${pct}%; background:${barColor};"></div>
+                </div>
+                <div class="prog-labels tabular">
+                  <span>المسدّد: ${formatAmount(paid, d.currency)} (${pct}%)</span>
+                  <span>المتبقي: ${formatAmount(rem, d.currency)}</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="debt-actions">
+              <div class="debt-actions-right">
+                ${!settled ? `<button type="button" class="btn btn-primary btn-sm" data-pay-debt="${escapeHtml(d.id)}">تسديد</button>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" data-edit-debt="${escapeHtml(d.id)}">تعديل</button>
+              </div>
+              <button type="button" class="btn btn-ghost danger btn-sm" data-del-debt="${escapeHtml(d.id)}">حذف</button>
+            </div>
+            ${paymentsHtml}
+          </article>
+        `;
+      }
+
+      function bindDebtActions(root) {
+        root.querySelectorAll('[data-pay-debt]').forEach(b => b.addEventListener('click', () => openPayModal(b.dataset.payDebt)));
+        root.querySelectorAll('[data-edit-debt]').forEach(b => b.addEventListener('click', () => openEditDebt(b.dataset.editDebt)));
+        root.querySelectorAll('[data-del-debt]').forEach(b => b.addEventListener('click', () => deleteDebt(b.dataset.delDebt)));
+        root.querySelectorAll('[data-jump-person]').forEach(b => b.addEventListener('click', () => openPersonModal(b.dataset.jumpPerson)));
+        root.querySelectorAll('[data-del-pay]').forEach(b => b.addEventListener('click', () => {
+          const [dId, pId] = b.dataset.delPay.split('|');
+          deletePayment(dId, pId);
+        }));
+      }
+
+      function renderRecordsList() {
+        const list = getFilteredDebts();
+        const container = document.getElementById('mainContent');
+        if (!list.length) {
+          container.innerHTML = renderEmpty(state.debts.length > 0);
+          bindEmptyActions();
+          return;
+        }
+        container.innerHTML = list.map(d => renderDebtCard(d, true)).join('');
+        bindDebtActions(container);
+      }
+
+      function render() {
+        renderDemoBanner();
+        renderSummary();
+        renderControls();
+        if (state.tab === 'people') renderPeopleList();
+        else renderRecordsList();
+        if (state.activePerson) renderPersonModal(state.activePerson);
+      }
+
+      // ---------- Person Detail ----------
+      function openPersonModal(name) {
+        if (!computePeople().some(p => p.name === name)) return;
+        state.activePerson = name;
+        renderPersonModal(name);
+        openModal('personModal');
+      }
+
+      function renderPersonModal(name) {
+        const person = computePeople().find(p => p.name === name);
+        if (!person) {
+          closeModal('personModal');
+          return;
+        }
+
+        const header = document.getElementById('personModalHeader');
+        header.innerHTML = `
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div class="avatar badge-primary" style="width:42px;height:42px;">${escapeHtml(getInitials(person.name))}</div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;">
+                <h2 class="modal-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(person.name)}</h2>
+                <span class="badge badge-neutral">${escapeHtml(person.relation)}</span>
+              </div>
+              <p class="modal-sub">${person.totalCount === 1 ? 'معاملة واحدة مسجّلة' : (person.totalCount === 2 ? 'معاملتان مسجّلتان' : `${person.totalCount} معاملات مسجّلة`)}</p>
+            </div>
+          </div>
+          <button type="button" id="closePersonBtn" class="icon-btn" style="width:34px;height:34px;border-radius:10px;" aria-label="إغلاق">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        `;
+        document.getElementById('closePersonBtn').addEventListener('click', () => closeModal('personModal'));
+
+        const sorted = person.debts.slice().sort((a, b) => {
+          const sa = isSettled(a) ? 1 : 0;
+          const sb = isSettled(b) ? 1 : 0;
+          if (sa !== sb) return sa - sb;
+          return (b.date || '').localeCompare(a.date || '');
+        });
+
+        const body = document.getElementById('personModalBody');
+        body.innerHTML = `
+          <div class="summary-strip">
+            <span class="label">صافي الحساب بينكما</span>
+            <div class="bal-stack">${renderBalanceStack(person.iqdNet, person.usdNet)}</div>
+          </div>
+          <div class="list-stack" style="min-height:auto;">
+            ${sorted.map(d => renderDebtCard(d, false)).join('')}
+          </div>
+        `;
+        bindDebtActions(body);
+
+        const footer = document.getElementById('personModalFooter');
+        footer.innerHTML = `
+          <button type="button" id="btnAddForPerson" class="btn btn-primary btn-lg" style="flex:1; min-width:140px;">+ إضافة دين جديد</button>
+          <button type="button" id="btnSharePerson" class="btn btn-outline btn-lg" style="flex:1; min-width:140px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>نسخ كشف للواتساب</span>
+          </button>
+        `;
+        document.getElementById('btnAddForPerson').addEventListener('click', () => openAddDebt(person.name, person.relation));
+        document.getElementById('btnSharePerson').addEventListener('click', () => {
+          copyText(buildStatement(person), 'تم نسخ كشف الحساب بنجاح');
+        });
+      }
+
+      function buildStatement(person) {
+        const lines = [
+          `السلام عليكم ${person.name}،`,
+          `هذا ملخص الحساب بيننا من سجل الديون بتاريخ ${formatDateAr(todayISO())}:`,
+          ''
+        ];
+        const open = person.debts.filter(d => !isSettled(d));
+        if (!open.length) {
+          lines.push('الحساب بيننا خالص ومسدّد بالكامل.');
+        } else {
+          open.forEach(d => {
+            const label = d.type === 'lent' ? 'لي عندك' : 'عليّ لك';
+            const note = d.note ? ` (${d.note})` : '';
+            lines.push(`• ${label}: ${formatAmount(getRemaining(d), d.currency)}${note} — ${d.date}`);
+          });
+          lines.push('');
+          if (Math.abs(person.iqdNet) >= 0.01) {
+            lines.push(person.iqdNet > 0
+              ? `الصافي بالدينار العراقي: ${formatAmount(person.iqdNet, 'IQD')} (لي عندك)`
+              : `الصافي بالدينار العراقي: ${formatAmount(Math.abs(person.iqdNet), 'IQD')} (عليّ لك)`);
+          }
+          if (Math.abs(person.usdNet) >= 0.01) {
+            lines.push(person.usdNet > 0
+              ? `الصافي بالدولار الأمريكي: ${formatAmount(person.usdNet, 'USD')} (لي عندك)`
+              : `الصافي بالدولار الأمريكي: ${formatAmount(Math.abs(person.usdNet), 'USD')} (عليّ لك)`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      // ---------- Debt Form ----------
+      function updateDebtModalUI() {
+        document.getElementById('typeLentBtn').className = 'type-btn' + (state.modalType === 'lent' ? ' lent-active' : '');
+        document.getElementById('typeBorrowedBtn').className = 'type-btn' + (state.modalType === 'borrowed' ? ' borrowed-active' : '');
+
+        document.querySelectorAll('.rel-btn').forEach(b => b.classList.toggle('active', b.dataset.rel === state.modalRel));
+        document.querySelectorAll('[data-input-curr]').forEach(b => b.classList.toggle('active', b.dataset.inputCurr === state.modalCurr));
+
+        const presets = state.modalCurr === 'USD' ? [10, 20, 50, 100] : [5000, 10000, 25000, 50000, 100000];
+        const qa = document.getElementById('quickAmounts');
+        qa.innerHTML = presets.map(v => `
+          <button type="button" class="quick-chip tabular" data-preset="${v}">${state.modalCurr === 'USD' ? '$' + v : v.toLocaleString('en-US')}</button>
+        `).join('');
+        qa.querySelectorAll('[data-preset]').forEach(b => {
+          b.addEventListener('click', () => {
+            document.getElementById('amountInput').value = b.dataset.preset;
+            updateAmountPreview();
+          });
+        });
+        updateAmountPreview();
+      }
+
+      function updateAmountPreview() {
+        const val = parseNumberInput(document.getElementById('amountInput').value);
+        document.getElementById('amountPreview').textContent = val > 0 ? formatAmount(val, state.modalCurr) : '';
+      }
+
+      function openAddDebt(prefillName, prefillRel) {
+        document.getElementById('debtModalTitle').textContent = 'تسجيل دين جديد';
+        document.getElementById('editDebtId').value = '';
+        document.getElementById('personInput').value = prefillName || '';
+        document.getElementById('amountInput').value = '';
+        document.getElementById('dateInput').value = todayISO();
+        document.getElementById('dueInput').value = '';
+        document.getElementById('noteInput').value = '';
+        document.getElementById('debtFormError').classList.add('hidden');
+        state.modalType = 'lent';
+        state.modalRel = prefillRel || 'صديق';
+        state.modalCurr = safeGet(LAST_CURR_KEY) === 'USD' ? 'USD' : 'IQD';
+        updateDebtModalUI();
+        openModal('debtModal');
+      }
+
+      function openEditDebt(id) {
+        const d = state.debts.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('debtModalTitle').textContent = 'تعديل سجل الدين';
+        document.getElementById('editDebtId').value = d.id;
+        document.getElementById('personInput').value = d.person;
+        document.getElementById('amountInput').value = String(d.amount);
+        document.getElementById('dateInput').value = d.date || todayISO();
+        document.getElementById('dueInput').value = d.dueDate || '';
+        document.getElementById('noteInput').value = d.note || '';
+        document.getElementById('debtFormError').classList.add('hidden');
+        state.modalType = d.type;
+        state.modalRel = d.relation || 'صديق';
+        state.modalCurr = d.currency === 'USD' ? 'USD' : 'IQD';
+        updateDebtModalUI();
+        openModal('debtModal');
+      }
+
+      // ---------- Repayment Modal ----------
+      let currentPayCurrency = 'IQD';
+      function openPayModal(id) {
+        const d = state.debts.find(x => x.id === id);
+        if (!d) return;
+        state.currentPayRemaining = getRemaining(d);
+        currentPayCurrency = d.currency === 'USD' ? 'USD' : 'IQD';
+        document.getElementById('payDebtId').value = d.id;
+        document.getElementById('payModalSub').textContent = `${d.person} • ${d.type === 'lent' ? 'تسديد مبلغ لك' : 'تسديد مبلغ عليك'}`;
+        document.getElementById('payRemainingText').textContent = formatAmount(state.currentPayRemaining, currentPayCurrency);
+        document.getElementById('payAmountInput').value = String(state.currentPayRemaining);
+        document.getElementById('payPreview').textContent = formatAmount(state.currentPayRemaining, currentPayCurrency);
+        document.getElementById('payDateInput').value = todayISO();
+        document.getElementById('payNoteInput').value = '';
+        document.getElementById('payFormError').classList.add('hidden');
+        openModal('payModal');
+      }
+
+      // ---------- Delete Actions ----------
+      function deleteDebt(id) {
+        const d = state.debts.find(x => x.id === id);
+        if (!d) return;
+        askConfirm({
+          title: 'حذف السجل',
+          message: `هل تريد حذف دين «${d.person}» بقيمة ${formatAmount(d.amount, d.currency)}؟ لا يمكن التراجع عن هذا الإجراء.`,
+          okLabel: 'نعم، احذف',
+          onOk: () => {
+            state.debts = state.debts.filter(x => x.id !== id);
+            saveState();
+            render();
+            showToast('تم حذف السجل');
+          }
+        });
+      }
+
+      function deletePayment(debtId, payId) {
+        const d = state.debts.find(x => x.id === debtId);
+        if (!d) return;
+        askConfirm({
+          title: 'حذف الدفعة',
+          message: 'هل تريد إلغاء تسجيل هذه الدفعة وإعادة قيمتها للمبلغ المتبقي؟',
+          okLabel: 'حذف الدفعة',
+          onOk: () => {
+            d.payments = (d.payments || []).filter(p => p.id !== payId);
+            saveState();
+            render();
+            showToast('تم حذف الدفعة');
+          }
+        });
+      }
+
+      // ---------- Settings & Install Guide ----------
+      function renderSettingsUI() {
+        const hasPin = Boolean(safeGet(PIN_KEY));
+        const badge = document.getElementById('pinStatusBadge');
+        badge.textContent = hasPin ? 'مفعّل' : 'غير مفعّل';
+        badge.className = 'badge ' + (hasPin ? 'badge-green' : 'badge-neutral');
+        document.getElementById('btnChangePin').classList.toggle('hidden', !hasPin);
+
+        const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const box = document.getElementById('installBox');
+
+        if (isStandalone) {
+          box.innerHTML = `<strong>التطبيق مثبّت على جهازك</strong><br>أنت الآن تستخدم نسخة التطبيق الكاملة وتعمل بدون إنترنت.`;
+        } else if (state.deferredInstallPrompt) {
+          box.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div><strong>تثبيت التطبيق على جهازك</strong><br>ثبّت «سجل الديون» على الشاشة الرئيسية للوصول السريع والعمل بدون إنترنت.</div>
+              <button type="button" id="btnTriggerInstall" class="btn btn-primary btn-block">تثبيت التطبيق الآن</button>
+            </div>
+          `;
+          document.getElementById('btnTriggerInstall').addEventListener('click', async () => {
+            const p = state.deferredInstallPrompt;
+            if (!p) return;
+            p.prompt();
+            await p.userChoice;
+            state.deferredInstallPrompt = null;
+            renderSettingsUI();
+          });
+        } else if (isIOS) {
+          box.innerHTML = `<strong>طريقة التثبيت على آيفون (Safari):</strong><br>اضغط زر <strong>المشاركة</strong> أسفل المتصفح، ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.`;
+        } else {
+          box.innerHTML = `<strong>طريقة التثبيت على الهاتف:</strong><br>• <strong>أندرويد (Chrome):</strong> من القائمة ⋮ اختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.<br>• <strong>آيفون (Safari):</strong> اضغط زر <strong>المشاركة</strong> ثم <strong>إضافة إلى الشاشة الرئيسية</strong>.`;
+        }
+      }
+
+      // ---------- PIN Pad Flow ----------
+      let pinMode = 'unlock'; // 'unlock' | 'set1' | 'set2' | 'disable'
+      let pinBuffer = '';
+      let pinFirstEntry = '';
+      let pinBusy = false;
+
+      function updatePinDots(isErr) {
+        const dots = document.querySelectorAll('#pinDots .pin-dot');
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('filled', !isErr && i < pinBuffer.length);
+          dot.classList.toggle('error', Boolean(isErr));
+        });
+      }
+
+      function openPinPad(mode) {
+        pinMode = mode;
+        pinBuffer = '';
+        pinFirstEntry = '';
+        pinBusy = false;
+        const heading = document.getElementById('pinHeading');
+        const sub = document.getElementById('pinSubtitle');
+        const cancelBtn = document.getElementById('pinCancelAction');
+
+        if (mode === 'unlock') {
+          heading.textContent = 'أدخل الرمز السري';
+          sub.textContent = 'سجل الديون محمي برمز القفل';
+          cancelBtn.textContent = '';
+          cancelBtn.disabled = true;
+        } else if (mode === 'set1') {
+          heading.textContent = 'إنشاء رمز سري جديد';
+          sub.textContent = 'اختر رمزاً من 4 أرقام';
+          cancelBtn.textContent = 'إلغاء';
+          cancelBtn.disabled = false;
+        } else if (mode === 'set2') {
+          heading.textContent = 'تأكيد الرمز السري';
+          sub.textContent = 'أعد إدخال الأرقام الأربعة';
+          cancelBtn.textContent = 'إلغاء';
+          cancelBtn.disabled = false;
+        } else if (mode === 'disable') {
+          heading.textContent = 'إيقاف الرمز السري';
+          sub.textContent = 'أدخل الرمز الحالي للتأكيد';
+          cancelBtn.textContent = 'إلغاء';
+          cancelBtn.disabled = false;
+        }
+        updatePinDots(false);
+        document.getElementById('pinOverlay').classList.remove('hidden');
+      }
+
+      function closePinPad() {
+        document.getElementById('pinOverlay').classList.add('hidden');
+        pinBuffer = '';
+      }
+
+      async function handlePinComplete() {
+        pinBusy = true;
+        const entered = pinBuffer;
+        const sub = document.getElementById('pinSubtitle');
+        const savedHash = safeGet(PIN_KEY);
+
+        if (pinMode === 'unlock') {
+          const h = await hashPin(entered);
+          if (h === savedHash) {
+            closePinPad();
+          } else {
+            updatePinDots(true);
+            sub.textContent = 'الرمز غير صحيح، حاول مرة أخرى';
+            setTimeout(() => {
+              pinBuffer = '';
+              updatePinDots(false);
+              pinBusy = false;
+            }, 520);
+          }
+          return;
+        }
+
+        if (pinMode === 'set1') {
+          pinFirstEntry = entered;
+          setTimeout(() => openPinPad('set2'), 160);
+          return;
+        }
+
+        if (pinMode === 'set2') {
+          if (entered === pinFirstEntry) {
+            const h = await hashPin(entered);
+            safeSet(PIN_KEY, h);
+            closePinPad();
+            renderSettingsUI();
+            showToast('تم تفعيل الرمز السري بنجاح');
+          } else {
+            updatePinDots(true);
+            sub.textContent = 'الرمزان غير متطابقين، أعد المحاولة';
+            setTimeout(() => openPinPad('set1'), 650);
+          }
+          return;
+        }
+
+        if (pinMode === 'disable') {
+          const h = await hashPin(entered);
+          if (h === savedHash) {
+            safeRemove(PIN_KEY);
+            closePinPad();
+            renderSettingsUI();
+            showToast('تم إيقاف الرمز السري');
+          } else {
+            updatePinDots(true);
+            sub.textContent = 'الرمز الحالي غير صحيح';
+            setTimeout(() => {
+              pinBuffer = '';
+              updatePinDots(false);
+              pinBusy = false;
+            }, 520);
+          }
+        }
+      }
+
+      // ---------- Export / Import ----------
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJson() {
+        const data = JSON.stringify({ app: 'sijil-duyoon', version: 1, exportedAt: new Date().toISOString(), debts: state.debts }, null, 2);
+        downloadFile(`sijil-duyoon-${todayISO()}.json`, data, 'application/json;charset=utf-8');
+        showToast('تم حفظ النسخة الاحتياطية');
+      }
+
+      function exportCsv() {
+        const headers = ['الاسم', 'الصلة', 'النوع', 'المبلغ الكلي', 'العملة', 'المسدّد', 'المتبقي', 'الحالة', 'تاريخ الدين', 'موعد السداد', 'الملاحظة'];
+        const cell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const rows = state.debts.map(d => [
+          d.person,
+          d.relation,
+          d.type === 'lent' ? 'لي عنده' : 'عليّ له',
+          d.amount,
+          d.currency === 'USD' ? 'USD' : 'IQD',
+          getPaidTotal(d),
+          getRemaining(d),
+          isSettled(d) ? 'مسدّد' : 'مفتوح',
+          d.date,
+          d.dueDate || '',
+          d.note || ''
+        ].map(cell).join(','));
+        const csv = '\uFEFF' + [headers.map(cell).join(','), ...rows].join('\r\n');
+        downloadFile(`sijil-duyoon-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+        showToast('تم تصدير جدول Excel (CSV)');
+      }
+
+      function sanitizeImportedList(rawArr) {
+        return rawArr
+          .filter(x => x && x.person && Number(x.amount) > 0)
+          .map(x => ({
+            id: x.id ? String(x.id) : uid(),
+            person: normalizeName(x.person),
+            relation: ['صديق', 'عائلة', 'أخرى'].includes(x.relation) ? x.relation : 'صديق',
+            type: x.type === 'borrowed' ? 'borrowed' : 'lent',
+            amount: roundMoney(Number(x.amount)),
+            currency: x.currency === 'USD' ? 'USD' : 'IQD',
+            date: x.date || todayISO(),
+            dueDate: x.dueDate || '',
+            note: x.note ? String(x.note) : '',
+            payments: Array.isArray(x.payments)
+              ? x.payments.filter(p => p && Number(p.amount) > 0).map(p => ({
+                id: p.id ? String(p.id) : uid(),
+                amount: roundMoney(Number(p.amount)),
+                date: p.date || todayISO(),
+                note: p.note ? String(p.note) : ''
+              }))
+              : []
+          }));
+      }
+
+      // ---------- Events ----------
+      function bindEvents() {
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('btnAddDebtHdr').addEventListener('click', () => openAddDebt());
+        document.getElementById('btnAddDebtFab').addEventListener('click', () => openAddDebt());
+        document.getElementById('btnOpenSettings').addEventListener('click', () => {
+          renderSettingsUI();
+          openModal('settingsModal');
+        });
+
+        // Demo banner
+        document.getElementById('btnClearDemo').addEventListener('click', () => {
+          state.debts = [];
+          saveState();
+          render();
+          showToast('تم مسح البيانات التجريبية');
+        });
+        document.getElementById('btnDismissDemo').addEventListener('click', () => {
+          safeSet(DEMO_DISMISSED_KEY, '1');
+          renderDemoBanner();
+        });
+
+        // Tabs & Filters
+        document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+          state.tab = b.dataset.tab;
+          render();
+        }));
+        document.querySelectorAll('[data-curr]').forEach(b => b.addEventListener('click', () => {
+          state.currencyFilter = b.dataset.curr;
+          render();
+        }));
+        document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+          state.filter = b.dataset.filter;
+          render();
+        }));
+        document.getElementById('searchInput').addEventListener('input', e => {
+          state.search = e.target.value;
+          render();
+        });
+
+        // Close modals
+        document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+        ['debtModal', 'payModal', 'personModal', 'settingsModal', 'confirmModal'].forEach(id => {
+          document.getElementById(id).addEventListener('click', e => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            ['confirmModal', 'payModal', 'debtModal', 'settingsModal', 'personModal'].forEach(id => {
+              const el = document.getElementById(id);
+              if (!el.classList.contains('hidden')) {
+                closeModal(id);
+                e.preventDefault();
+              }
+            });
+          }
+        });
+
+        // Debt modal toggles
+        document.getElementById('typeLentBtn').addEventListener('click', () => { state.modalType = 'lent'; updateDebtModalUI(); });
+        document.getElementById('typeBorrowedBtn').addEventListener('click', () => { state.modalType = 'borrowed'; updateDebtModalUI(); });
+        document.querySelectorAll('.rel-btn').forEach(b => b.addEventListener('click', () => { state.modalRel = b.dataset.rel; updateDebtModalUI(); }));
+        document.querySelectorAll('[data-input-curr]').forEach(b => b.addEventListener('click', () => { state.modalCurr = b.dataset.inputCurr; updateDebtModalUI(); }));
+        document.getElementById('amountInput').addEventListener('input', updateAmountPreview);
+        document.getElementById('personInput').addEventListener('change', e => {
+          const match = computePeople().find(p => p.name === normalizeName(e.target.value));
+          if (match) {
+            state.modalRel = match.relation;
+            updateDebtModalUI();
+          }
+        });
+
+        // Debt form submit
+        document.getElementById('debtForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const err = document.getElementById('debtFormError');
+          err.classList.add('hidden');
+          const editId = document.getElementById('editDebtId').value;
+          const person = normalizeName(document.getElementById('personInput').value);
+          const amount = roundMoney(parseNumberInput(document.getElementById('amountInput').value));
+          const date = document.getElementById('dateInput').value || todayISO();
+          const dueDate = document.getElementById('dueInput').value || '';
+          const note = document.getElementById('noteInput').value.trim();
+
+          if (!person) {
+            err.textContent = 'يرجى إدخال اسم الشخص.';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (!(amount > 0)) {
+            err.textContent = 'يرجى إدخال مبلغ صحيح أكبر من صفر.';
+            err.classList.remove('hidden');
+            return;
+          }
+
+          safeSet(LAST_CURR_KEY, state.modalCurr);
+
+          if (editId) {
+            const d = state.debts.find(x => x.id === editId);
+            if (d) {
+              const paid = getPaidTotal(d);
+              if (amount + 0.001 < paid) {
+                err.textContent = `لا يمكن أن يكون المبلغ أقل من المسدّد (${formatAmount(paid, state.modalCurr)}).`;
+                err.classList.remove('hidden');
+                return;
+              }
+              d.person = person;
+              d.relation = state.modalRel;
+              d.type = state.modalType;
+              d.amount = amount;
+              d.currency = state.modalCurr;
+              d.date = date;
+              d.dueDate = dueDate;
+              d.note = note;
+              if (state.activePerson) state.activePerson = person;
+            }
+            showToast('تم تعديل السجل بنجاح');
+          } else {
+            state.debts.unshift({
+              id: uid(),
+              person,
+              relation: state.modalRel,
+              type: state.modalType,
+              amount,
+              currency: state.modalCurr,
+              date,
+              dueDate,
+              note,
+              payments: []
+            });
+            showToast('تم تسجيل الدين بنجاح');
+          }
+
+          saveState();
+          closeModal('debtModal');
+          render();
+        });
+
+        // Pay modal
+        document.getElementById('payAmountInput').addEventListener('input', e => {
+          const val = parseNumberInput(e.target.value);
+          document.getElementById('payPreview').textContent = val > 0 ? formatAmount(val, currentPayCurrency) : '';
+        });
+        document.getElementById('payFullBtn').addEventListener('click', () => {
+          document.getElementById('payAmountInput').value = String(state.currentPayRemaining);
+          document.getElementById('payPreview').textContent = formatAmount(state.currentPayRemaining, currentPayCurrency);
+        });
+        document.getElementById('payHalfBtn').addEventListener('click', () => {
+          const half = roundMoney(state.currentPayRemaining / 2);
+          document.getElementById('payAmountInput').value = String(half);
+          document.getElementById('payPreview').textContent = formatAmount(half, currentPayCurrency);
+        });
+        document.getElementById('payForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const err = document.getElementById('payFormError');
+          err.classList.add('hidden');
+          const d = state.debts.find(x => x.id === document.getElementById('payDebtId').value);
+          if (!d) return;
+          const amount = roundMoney(parseNumberInput(document.getElementById('payAmountInput').value));
+          const rem = getRemaining(d);
+
+          if (!(amount > 0)) {
+            err.textContent = 'يرجى إدخال مبلغ صحيح أكبر من صفر.';
+            err.classList.remove('hidden');
+            return;
+          }
+          if (amount > rem + 0.01) {
+            err.textContent = `المبلغ أكبر من المتبقي (${formatAmount(rem, d.currency)}).`;
+            err.classList.remove('hidden');
+            return;
+          }
+          if (!Array.isArray(d.payments)) d.payments = [];
+          d.payments.push({
+            id: uid(),
+            amount: Math.min(amount, rem),
+            date: document.getElementById('payDateInput').value || todayISO(),
+            note: document.getElementById('payNoteInput').value.trim()
+          });
+          saveState();
+          closeModal('payModal');
+          render();
+          showToast(isSettled(d) ? 'تم تسديد الدين بالكامل ✓' : 'تم تسجيل الدفعة بنجاح');
+        });
+
+        // Confirm buttons
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          const cb = confirmOnOk;
+          confirmOnOk = confirmOnAlt = null;
+          closeModal('confirmModal');
+          if (cb) cb();
+        });
+        document.getElementById('confirmAltBtn').addEventListener('click', () => {
+          const cb = confirmOnAlt;
+          confirmOnOk = confirmOnAlt = null;
+          closeModal('confirmModal');
+          if (cb) cb();
+        });
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          confirmOnOk = confirmOnAlt = null;
+          closeModal('confirmModal');
+        });
+
+        // Settings actions
+        document.getElementById('btnTogglePin').addEventListener('click', () => {
+          if (safeGet(PIN_KEY)) openPinPad('disable');
+          else openPinPad('set1');
+        });
+        document.getElementById('btnChangePin').addEventListener('click', () => openPinPad('set1'));
+        document.getElementById('btnExportJson').addEventListener('click', exportJson);
+        document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+        document.getElementById('importJsonInput').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.debts) ? parsed.debts : null);
+              if (!arr) throw new Error('invalid');
+              const cleaned = sanitizeImportedList(arr);
+              if (!cleaned.length) {
+                showToast('الملف لا يحتوي على سجلات صالحة');
+                return;
+              }
+              closeModal('settingsModal');
+              askConfirm({
+                title: 'استعادة النسخة الاحتياطية',
+                message: `تم العثور على ${cleaned.length} سجل. هل تريد استبدال السجلات الحالية أم دمجها معها؟`,
+                okLabel: 'استبدال',
+                okClass: 'btn-primary',
+                altLabel: 'دمج',
+                onOk: () => {
+                  state.debts = cleaned;
+                  saveState();
+                  render();
+                  showToast(`تم استبدال السجل (${cleaned.length} سجل)`);
+                },
+                onAlt: () => {
+                  const existingIds = new Set(state.debts.map(x => x.id));
+                  let added = 0;
+                  cleaned.forEach(item => {
+                    if (!existingIds.has(item.id)) {
+                      state.debts.push(item);
+                      added++;
+                    }
+                  });
+                  saveState();
+                  render();
+                  showToast(`تم دمج ${added} سجل جديد`);
+                }
+              });
+            } catch (err) {
+              showToast('الملف غير صالح للاستعادة');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          closeModal('settingsModal');
+          askConfirm({
+            title: 'مسح جميع السجلات',
+            message: 'هل أنت متأكد؟ سيتم حذف جميع الديون والدفعات المحفوظة نهائياً من هذا الجهاز.',
+            okLabel: 'مسح الكل',
+            onOk: () => {
+              state.debts = [];
+              saveState();
+              render();
+              showToast('تم مسح جميع السجلات');
+            }
+          });
+        });
+
+        // PIN pad buttons
+        document.querySelectorAll('[data-pin]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (pinBusy || pinBuffer.length >= 4) return;
+            pinBuffer += btn.dataset.pin;
+            updatePinDots(false);
+            if (pinBuffer.length === 4) handlePinComplete();
+          });
+        });
+        document.getElementById('pinBackspace').addEventListener('click', () => {
+          if (pinBusy || !pinBuffer.length) return;
+          pinBuffer = pinBuffer.slice(0, -1);
+          updatePinDots(false);
+        });
+        document.getElementById('pinCancelAction').addEventListener('click', () => {
+          if (pinMode !== 'unlock') closePinPad();
+        });
+
+        // PWA Install Prompt (Android / Chrome)
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          state.deferredInstallPrompt = e;
+          if (!document.getElementById('settingsModal').classList.contains('hidden')) renderSettingsUI();
+        });
+        window.addEventListener('appinstalled', () => {
+          state.deferredInstallPrompt = null;
+          showToast('تم تثبيت التطبيق بنجاح');
+        });
+      }
+
+      // ---------- Service Worker ----------
+      function registerSW() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      // ---------- Init ----------
+      initTheme();
+      loadState();
+      bindEvents();
+      render();
+      registerSW();
+
+      if (safeGet(PIN_KEY)) {
+        openPinPad('unlock');
+      }
+    })();
+  </script>
+</body>
+</html>
